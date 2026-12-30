@@ -1,18 +1,20 @@
 
 import sys
 import json
+import os
 from pathlib import Path
 
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout,
-    QHBoxLayout, QLabel, QPushButton, QTabWidget,
-    QLineEdit, QTextEdit, QMessageBox
+    QLabel, QPushButton, QTabWidget, QLineEdit,
+    QMessageBox
 )
 from PySide6.QtGui import QFont
 from PySide6.QtCore import Qt
 
-DATA_DIR = Path("data")
-DATA_DIR.mkdir(exist_ok=True)
+# DOSSIER DE SAUVEGARDE WINDOWS CORRIGE
+DATA_DIR = Path(os.environ["LOCALAPPDATA"]) / "AOTR-ULTIMATE"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 DATA_FILE = DATA_DIR / "items.json"
 
 
@@ -53,7 +55,7 @@ class AOTRApp(QMainWindow):
                 border-radius: 5px;
             }
             QPushButton:hover { background-color: #c52222; }
-            QLineEdit, QTextEdit {
+            QLineEdit {
                 background-color: #242424;
                 color: white;
                 border: 1px solid #555;
@@ -89,38 +91,22 @@ class AOTRApp(QMainWindow):
         layout.addStretch()
         layout.addWidget(title)
         layout.addWidget(subtitle)
-        layout.addWidget(QLabel(
-            "Consulte tes informations et compare tes trades."
-        ))
+        layout.addWidget(QLabel("Bienvenue dans AOTR ULTIMATE !"))
         layout.addStretch()
 
         self.tabs.addTab(page, "Accueil")
 
     def add_reference_tabs(self):
-        sections = [
-            "Équipement",
-            "Inventaire",
-            "Titans",
-            "Compétences",
-            "Perks",
-            "Familles",
-            "Cosmétiques"
-        ]
-
-        for section in sections:
+        for section in [
+            "Équipement", "Inventaire", "Titans",
+            "Compétences", "Perks", "Familles", "Cosmétiques"
+        ]:
             page = QWidget()
             layout = QVBoxLayout(page)
-
-            title = QLabel(section)
-            title.setFont(QFont("Arial", 20, QFont.Weight.Bold))
-
-            description = QLabel(
-                f"Ajoute ici tes informations sur : {section}."
-            )
-
-            layout.addWidget(title)
-            layout.addWidget(description)
-
+            layout.addWidget(QLabel(section))
+            layout.addWidget(QLabel(
+                f"Informations sur {section}."
+            ))
             self.tabs.addTab(page, section)
 
     def add_trade_tab(self):
@@ -145,7 +131,7 @@ class AOTRApp(QMainWindow):
         calculate = QPushButton("CALCULER LE TRADE")
         calculate.clicked.connect(self.calculate_trade)
 
-        self.result = QLabel("Résultat du trade : en attente")
+        self.result = QLabel("Résultat : en attente")
         self.result.setWordWrap(True)
 
         layout.addWidget(title)
@@ -166,22 +152,21 @@ class AOTRApp(QMainWindow):
             receive = float(self.receive_value.text().replace(",", "."))
         except ValueError:
             QMessageBox.warning(
-                self, "Erreur", "Entre deux valeurs numériques valides."
+                self, "Erreur", "Entre des valeurs numériques valides."
             )
             return
 
         difference = receive - give
 
         if difference > 0:
-            verdict = "Tu reçois plus de valeur selon tes estimations."
+            verdict = "Tu gagnes selon les valeurs estimées !"
         elif difference < 0:
-            verdict = "Tu donnes plus de valeur selon tes estimations."
+            verdict = "Tu perds selon les valeurs estimées."
         else:
-            verdict = "Trade équilibré selon tes estimations."
+            verdict = "Trade équilibré !"
 
         self.result.setText(
-            f"{verdict}\nDifférence : {difference:+.2f}\n"
-            "Les valeurs sont indicatives et saisies par toi."
+            f"{verdict}\nDifférence : {difference:+.2f}"
         )
 
 
